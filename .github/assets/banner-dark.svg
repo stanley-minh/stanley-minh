@@ -1,99 +1,104 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-labelledby="title">
   <title id="title">Stanley Coute, aka Phước Lan · Full-stack web developer in training</title>
   <!--
-    Bannière « Rồng Mai » du README de profil (version anglaise) (variante SOMBRE : la perle devient la lune, « chầu nguyệt »).
-    Mêmes tracés et mêmes couleurs que le hero du portfolio (DragonBranch.tsx, LotusSymbols.tsx, tokens.css).
+    Bannière « Sen Xanh » du README de profil (version anglaise ; la française est dans le dépôt portfolio) : la palette du CV et du portfolio (tokens.css).
+    À droite, le lotus du CV en lune au-dessus de l'eau, et les lanternes roses de la scène 3D du site.
     GitHub affiche ce fichier comme une <img> : ni JavaScript ni police web. Les animations sont en CSS
     et s'arrêtent si le visiteur a demandé moins d'animations.
+    banner-light.svg est identique : la carte bleu nuit se lit sur fond clair comme sur fond sombre,
+    comme le bandeau du CV sur sa page blanche.
   -->
   <style>
-    .float, .halo, .ring { transform-box: fill-box; transform-origin: center; }
+    .float, .halo, .spin, .bloom { transform-box: fill-box; transform-origin: center; }
     .float { animation: float 6s ease-in-out infinite; }
-    .halo { opacity: 1; animation: breathe 4s ease-in-out infinite; }
-    .ring { animation: orbit 30s linear infinite; }
-    .rays { animation: twinkle 4s ease-in-out infinite; }
+    .halo { animation: breathe 5s ease-in-out infinite; }
+    .spin { animation: spin 90s linear infinite; }
+    .twinkle { animation: twinkle 4s ease-in-out infinite; }
     .shimmer { animation: shimmer 7s ease-in-out infinite; }
+    .bloom { animation: bloom 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both; }
+    .appear { animation: fade 1s ease-out 0.9s both; }
     @keyframes float { 50% { transform: translateY(-6px); } }
-    @keyframes breathe { 0%, 100% { transform: scale(0.88); opacity: 0.7; } 50% { transform: scale(1.08); opacity: 1; } }
-    @keyframes orbit { to { transform: rotate(360deg); } }
-    @keyframes twinkle { 50% { opacity: 0.45; } }
+    @keyframes breathe { 0%, 100% { transform: scale(0.92); opacity: 0.75; } 50% { transform: scale(1.06); opacity: 1; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes twinkle { 50% { opacity: 0.25; } }
     @keyframes shimmer { 50% { transform: translateX(-420px); } }
-    /* Entrée, comme le hero du site : le corps se dessine, les lotus éclosent, puis la perle apparaît. */
-    .draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 1.8s ease-out both; }
-    .twigs { animation: fade 0.6s ease-out 1.1s both; }
-    .appear { animation: fade 0.8s ease-out 1.9s both; }
-    .bloom, .sway { transform-box: fill-box; transform-origin: center; }
-    .bloom { animation: bloom 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    /* Ensuite, en boucle : chaque fleur se balance à son propre rythme (durée et décalage dans style=""). */
-    .sway { animation: sway 5s ease-in-out infinite; }
-    .stem { transform-origin: 50% 100%; } /* un bourgeon se balance depuis sa tige */
-    @keyframes draw { from { stroke-dashoffset: 1; } }
-    @keyframes fade { from { opacity: 0; } }
     @keyframes bloom { from { transform: scale(0) rotate(-60deg); } }
-    @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+    @keyframes fade { from { opacity: 0; } }
     @media (prefers-reduced-motion: reduce) {
-      .float, .halo, .ring, .rays, .shimmer, .draw, .twigs, .appear, .bloom, .sway { animation: none; }
+      .float, .halo, .spin, .twinkle, .shimmer, .bloom, .appear { animation: none; }
     }
   </style>
 
   <defs>
     <clipPath id="card"><rect width="1280" height="360" rx="16" /></clipPath>
 
-    <!-- Relief des pétales : y=1 (base, dans l'ombre) → y=0 (pointe, dans la lumière). -->
-    <linearGradient id="petal-red" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#5f100c" /><stop offset="0.55" stop-color="#8e1c16" /><stop offset="1" stop-color="#a0221b" />
+    <!-- Ciel : encre du CV (#0f172a), éclairé de bleu nuit (#2e4a6b) autour du lotus. Le texte reste sur l'encre. -->
+    <radialGradient id="sky" gradientUnits="userSpaceOnUse" cx="1000" cy="150" r="620">
+      <stop offset="0" stop-color="#2e4a6b" /><stop offset="0.55" stop-color="#1e2f47" /><stop offset="1" stop-color="#0f172a" />
+    </radialGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16243d" /><stop offset="1" stop-color="#070d1a" />
+    </linearGradient>
+    <radialGradient id="moon-halo">
+      <stop offset="0.35" stop-color="#f5c2d0" stop-opacity="0.32" /><stop offset="1" stop-color="#f5c2d0" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="lantern-glow">
+      <stop offset="0" stop-color="#ff8fa8" stop-opacity="0.5" /><stop offset="1" stop-color="#ff8fa8" stop-opacity="0" />
+    </radialGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
+    <!-- L'eau s'efface vers la gauche : le texte reste posé sur l'encre, sans ligne d'horizon dessous. -->
+    <linearGradient id="fade-left" gradientUnits="userSpaceOnUse" x1="620" y1="0" x2="840" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#fff" />
+    </linearGradient>
+    <mask id="pond" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="360"><rect width="1280" height="360" fill="url(#fade-left)" /></mask>
+
+    <!-- Le lotus du CV et du favicon : 8 pétales roses, 8 pétales d'or décalés de 22,5°, cœur doré. -->
+    <linearGradient id="petal-pink" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#9e2f55" /><stop offset="0.55" stop-color="#c2456d" /><stop offset="1" stop-color="#d9577f" />
     </linearGradient>
     <linearGradient id="petal-gold" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="#c08a2e" /><stop offset="0.5" stop-color="#f2b01e" /><stop offset="1" stop-color="#ffd873" />
+      <stop offset="0" stop-color="#a07a2c" /><stop offset="0.5" stop-color="#d4a84b" /><stop offset="1" stop-color="#ecd28f" />
     </linearGradient>
     <radialGradient id="seed" cx="0.38" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="#fff3cc" /><stop offset="0.45" stop-color="#ffd873" /><stop offset="1" stop-color="#f2b01e" />
+      <stop offset="0" stop-color="#faf0d7" /><stop offset="0.45" stop-color="#ecd28f" /><stop offset="1" stop-color="#d4a84b" />
     </radialGradient>
-    <linearGradient id="bud-gold" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#c08a2e" /><stop offset="0.4" stop-color="#ffd873" /><stop offset="0.75" stop-color="#f2b01e" /><stop offset="1" stop-color="#c08a2e" />
-    </linearGradient>
     <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0.5" stdDeviation="0.6" flood-color="#5f100c" flood-opacity="0.7" />
+      <feDropShadow dx="0" dy="0.5" stdDeviation="0.6" flood-color="#2e3a55" flood-opacity="0.7" />
     </filter>
-    <filter id="lotus-shadow" filterUnits="userSpaceOnUse" x="100" y="-60" width="620" height="660">
-      <feDropShadow dx="2" dy="5" stdDeviation="4" flood-color="#5f100c" flood-opacity="0.65" />
-    </filter>
-
-    <!-- Pétales du lotus : 8 extérieurs (tous les 45°), 8 intérieurs décalés de 22,5°. -->
     <path id="outer" d="M0,-2 C-3.3,-5 -3.5,-10 0,-13.5 C3.5,-10 3.3,-5 0,-2 Z" />
     <path id="inner" d="M0,-1 C-2.4,-3.5 -2.6,-7.5 0,-10 C2.6,-7.5 2.4,-3.5 0,-1 Z" />
     <g id="lotus">
-      <g fill="url(#petal-red)" stroke="#ffd873" stroke-width="0.7">
+      <g fill="url(#petal-pink)" stroke="#ecd28f" stroke-width="0.6">
         <use href="#outer" /><use href="#outer" transform="rotate(45)" /><use href="#outer" transform="rotate(90)" /><use href="#outer" transform="rotate(135)" />
         <use href="#outer" transform="rotate(180)" /><use href="#outer" transform="rotate(225)" /><use href="#outer" transform="rotate(270)" /><use href="#outer" transform="rotate(315)" />
       </g>
-      <g fill="url(#petal-gold)" stroke="#5e2a10" stroke-width="0.7" filter="url(#lift)">
+      <g fill="url(#petal-gold)" stroke="#9e2f55" stroke-width="0.6" filter="url(#lift)">
         <use href="#inner" transform="rotate(22.5)" /><use href="#inner" transform="rotate(67.5)" /><use href="#inner" transform="rotate(112.5)" /><use href="#inner" transform="rotate(157.5)" />
         <use href="#inner" transform="rotate(202.5)" /><use href="#inner" transform="rotate(247.5)" /><use href="#inner" transform="rotate(292.5)" /><use href="#inner" transform="rotate(337.5)" />
       </g>
       <g filter="url(#lift)">
-        <circle r="3.4" fill="url(#seed)" stroke="#c08a2e" stroke-width="0.7" />
-        <g fill="#c08a2e"><circle r="0.6" /><circle cx="1.7" r="0.6" /><circle cx="-1.7" r="0.6" /><circle cy="1.7" r="0.6" /><circle cy="-1.7" r="0.6" /></g>
+        <circle r="3.4" fill="url(#seed)" stroke="#a07a2c" stroke-width="0.6" />
+        <g fill="#a07a2c"><circle r="0.6" /><circle cx="1.7" r="0.6" /><circle cx="-1.7" r="0.6" /><circle cy="1.7" r="0.6" /><circle cy="-1.7" r="0.6" /></g>
       </g>
     </g>
-    <g id="bud" transform="scale(0.77)">
-      <path d="M0,-11 C4.6,-5.5 4.6,1.5 0,5 C-4.6,1.5 -4.6,-5.5 0,-11 Z" fill="url(#bud-gold)" stroke="#5e2a10" stroke-width="0.9" />
-      <path d="M0,-11 C2.2,-8.6 3,-6.6 3.3,-4.8 C1.2,-5.7 -1.2,-5.7 -3.3,-4.8 C-3,-6.6 -2.2,-8.6 0,-11 Z" fill="#8e1c16" stroke="#ffd873" stroke-width="0.7" />
-      <path d="M0,5 L0,10" fill="none" stroke="#c5cad0" stroke-width="1.2" />
+
+    <!-- La lanterne de papier rose du site (LanternSymbols.tsx), allumée. Repère : -15 -14 → 15 19. -->
+    <radialGradient id="lantern-light" cx="0.5" cy="0.55" r="0.6">
+      <stop offset="0" stop-color="#faf0d7" /><stop offset="0.25" stop-color="#ecd28f" /><stop offset="0.6" stop-color="#d9577f" /><stop offset="1" stop-color="#9e2f55" />
+    </radialGradient>
+    <g id="lantern">
+      <circle cy="-1.5" r="26" fill="url(#lantern-glow)" />
+      <rect x="-5" y="-14" width="10" height="2.8" rx="0.8" fill="#d4a84b" stroke="#a07a2c" stroke-width="0.6" />
+      <ellipse cy="-1.5" rx="11" ry="10" fill="url(#lantern-light)" />
+      <g fill="none" stroke="#9e2f55" stroke-width="0.6"><ellipse cy="-1.5" rx="6.5" ry="10" /><ellipse cy="-1.5" rx="2.2" ry="10" /></g>
+      <rect x="-5" y="8.2" width="10" height="2.8" rx="0.8" fill="#d4a84b" stroke="#a07a2c" stroke-width="0.6" />
+      <path d="M-1.2,10.5 L1.2,10.5 L2.6,19 L-2.6,19 Z" fill="#d4a84b" stroke="#a07a2c" stroke-width="0.6" />
     </g>
 
-    <!-- La perle (variante sombre : lune pâle et rayonnante). -->
-    <radialGradient id="pearl-body" cx="0.38" cy="0.36" r="0.75">
-      <stop offset="0" stop-color="#ffffff" /><stop offset="0.4" stop-color="#fff3cc" /><stop offset="1" stop-color="#e0b45a" />
-    </radialGradient>
-    <radialGradient id="pearl-halo">
-      <stop offset="0.3" stop-color="#fff3cc" stop-opacity="0.8" /><stop offset="1" stop-color="#fff3cc" stop-opacity="0" />
-    </radialGradient>
-
-    <!-- Reflet doré de « Phước Lan » : une bande d'or large qui glisse derrière le texte découpé. -->
-    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="840" y2="60">
-      <stop offset="0" stop-color="#f2b01e" /><stop offset="0.35" stop-color="#ffd873" /><stop offset="0.5" stop-color="#fff3cc" />
-      <stop offset="0.65" stop-color="#ffd873" /><stop offset="1" stop-color="#f2b01e" />
+    <!-- Reflet rose de « Phước Lan » (comme le .shimmer du site) : une bande qui glisse derrière le texte découpé. -->
+    <linearGradient id="pink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="840" y2="60">
+      <stop offset="0" stop-color="#d9577f" /><stop offset="0.35" stop-color="#f5c2d0" /><stop offset="0.5" stop-color="#ffffff" />
+      <stop offset="0.65" stop-color="#f5c2d0" /><stop offset="1" stop-color="#d9577f" />
     </linearGradient>
     <clipPath id="alias-clip">
       <text x="64" y="270" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="66" font-weight="800">Phước Lan</text>
@@ -101,61 +106,70 @@
   </defs>
 
   <g clip-path="url(#card)">
-    <rect width="1280" height="360" fill="#b3261e" />
+    <rect width="1280" height="360" fill="url(#sky)" />
 
-    <!-- Texte : mêmes couleurs que le hero (suong 5,7:1 et ngoc 4,8:1 sur le rouge). -->
-    <g font-family="Archivo, 'Helvetica Neue', Arial, sans-serif">
-      <text x="64" y="76" font-size="22" font-weight="500" fill="#eef0f2"><tspan fill="#ffd873" font-weight="700">Xin chào</tspan>, let me introduce myself</text>
-      <text x="64" y="158" font-size="76" font-weight="800" fill="#eef0f2">Stanley Coute</text>
-      <g fill="#ffd873"><rect x="64" y="191" width="36" height="1.5" /><rect x="186" y="191" width="36" height="1.5" /></g>
-      <text x="112" y="197" font-size="14" font-weight="600" letter-spacing="5.6" fill="#eef0f2">ALIAS</text>
-      <!-- Ombre portée rouge sombre (do-nep), comme le drop-shadow du site. -->
-      <text x="64" y="273" font-size="66" font-weight="800" fill="#8e1c16">Phước Lan</text>
-      <g clip-path="url(#alias-clip)">
-        <rect class="shimmer" x="-200" y="200" width="1240" height="90" fill="url(#gold)" />
-      </g>
-      <text x="64" y="320" font-size="24" font-weight="500" fill="#eef0f2">Full-stack web developer in training</text>
+    <!-- Étoiles -->
+    <g fill="#f1f5f9">
+      <circle class="twinkle" cx="760" cy="40" r="1.4" style="animation-delay: -1s" />
+      <circle class="twinkle" cx="905" cy="22" r="1.1" style="animation-delay: -2.5s" />
+      <circle class="twinkle" cx="1110" cy="62" r="1.3" style="animation-delay: -0.4s" />
+      <circle class="twinkle" cx="1245" cy="150" r="1.1" style="animation-delay: -3.1s" />
+      <circle class="twinkle" cx="835" cy="165" r="1.2" style="animation-delay: -1.8s" />
+      <circle class="twinkle" cx="1190" cy="20" r="1" style="animation-delay: -2.2s" />
     </g>
 
-    <!-- La branche-dragon du hero, réduite : même viewBox d'origine (0 0 600 560). -->
-    <g transform="translate(705 -5) scale(0.7)">
-      <g class="appear">
-      <g class="float">
-        <circle class="halo" cx="196" cy="300" r="78" fill="url(#pearl-halo)" />
-        <circle class="ring" cx="196" cy="300" r="40" fill="none" stroke="#e0b45a" stroke-width="2" stroke-dasharray="4 6" />
-        <circle cx="196" cy="300" r="28" fill="url(#pearl-body)" stroke="#e0b45a" stroke-width="2" />
-        <circle cx="186" cy="290" r="6" fill="#ffffff" />
-        <path class="rays" d="M150,262 C160,250 172,248 180,252 M240,262 C232,250 220,248 212,252 M168,348 C178,356 214,356 224,348" fill="none" stroke="#e0b45a" stroke-width="2" stroke-linecap="round" />
-      </g>
-      </g>
+    <!-- L'eau, et le reflet du lotus et des lanternes -->
+    <g mask="url(#pond)">
+      <rect y="292" width="1280" height="68" fill="url(#water)" />
+      <rect y="292" width="1280" height="1" fill="#3d5f8a" opacity="0.6" />
+    </g>
+    <g opacity="0.3" filter="url(#blur)">
+      <use href="#lotus" transform="translate(1000 330) scale(7 -2.2)" />
+      <ellipse cx="790" cy="318" rx="7" ry="18" fill="#ff8fa8" />
+      <ellipse cx="1190" cy="322" rx="8" ry="20" fill="#ff8fa8" />
+    </g>
+    <g stroke="#3d5f8a" stroke-width="1.2" stroke-linecap="round" opacity="0.55">
+      <path class="twinkle" d="M880 312 H930 M1050 324 H1120 M960 344 H990 M1150 306 H1185" />
+    </g>
 
-      <!-- Le corps se dessine : un masque dont le trait (pathLength="1") passe de caché à entier. -->
-      <mask id="reveal" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1100" height="800">
-        <path class="draw" pathLength="1" d="M820,-14 C760,-4 700,10 600,20 C500,30 450,90 455,165 C460,245 545,265 540,345 C535,425 440,460 360,435 C285,410 270,330 330,300 C375,278 410,320 385,350" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round" />
-      </mask>
-      <g mask="url(#reveal)">
-        <path d="M820,-14 C760,-4 700,10 600,20 C500,30 450,90 455,165 C460,245 545,265 540,345 C535,425 440,460 360,435 C285,410 270,330 330,300 C375,278 410,320 385,350" fill="none" stroke="#5e656d" stroke-width="16" stroke-linecap="round" />
-        <path d="M820,-14 C760,-4 700,10 600,20 C500,30 450,90 455,165 C460,245 545,265 540,345 C535,425 440,460 360,435 C285,410 270,330 330,300 C375,278 410,320 385,350" fill="none" stroke="#c5cad0" stroke-width="7" stroke-linecap="round" stroke-dasharray="7 6" />
-      </g>
-      <path class="twigs" d="M470,110 C455,92 438,82 418,80 M505,250 C525,236 545,232 566,236 M518,402 C545,410 565,425 578,445 M430,445 C428,470 420,490 405,505 M300,370 C270,380 250,395 238,415" fill="none" stroke="#5e656d" stroke-width="4" stroke-linecap="round" />
+    <!-- Le lotus-lune : halo qui respire, fleur qui éclot puis tourne très lentement -->
+    <circle class="halo" cx="1000" cy="160" r="170" fill="url(#moon-halo)" />
+    <g transform="translate(1000 160)">
+      <g class="bloom"><g class="spin"><use href="#lotus" transform="scale(7.6)" /></g></g>
+    </g>
 
-      <!-- Les fleurs : éclosion (.bloom, une fois) puis balancement (.sway, en boucle), sur deux groupes
-           imbriqués pour que les deux animations ne se disputent pas la même propriété transform. -->
-      <g filter="url(#lotus-shadow)">
-        <g class="bloom" style="animation-delay: 0.5s"><g class="sway" style="animation-duration: 5.4s; animation-delay: -0.6s"><use href="#lotus" transform="translate(560 24) scale(2.2)" /></g></g>
-        <g class="bloom" style="animation-delay: 0.6s"><g class="sway stem" style="animation-duration: 4.6s; animation-delay: -2.1s"><use href="#bud" transform="translate(500 40) scale(2)" /></g></g>
-        <g class="bloom" style="animation-delay: 0.7s"><g class="sway" style="animation-duration: 5.8s; animation-delay: -1.2s"><use href="#lotus" transform="translate(418 80) rotate(20) scale(2.6)" /></g></g>
-        <g class="bloom" style="animation-delay: 0.8s"><g class="sway" style="animation-duration: 6.2s; animation-delay: -3.4s"><use href="#lotus" transform="translate(455 165) rotate(-10) scale(3)" /></g></g>
-        <g class="bloom" style="animation-delay: 0.9s"><g class="sway stem" style="animation-duration: 4.8s; animation-delay: -0.4s"><use href="#bud" transform="translate(470 220) scale(1.9)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.0s"><g class="sway" style="animation-duration: 5.1s; animation-delay: -2.7s"><use href="#lotus" transform="translate(566 236) rotate(35) scale(2.4)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.1s"><g class="sway" style="animation-duration: 6s; animation-delay: -1.8s"><use href="#lotus" transform="translate(540 345) rotate(5) scale(3)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.2s"><g class="sway stem" style="animation-duration: 4.4s; animation-delay: -3s"><use href="#bud" transform="translate(505 395) scale(1.9)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.3s"><g class="sway" style="animation-duration: 5.6s; animation-delay: -0.9s"><use href="#lotus" transform="translate(578 445) rotate(-25) scale(2.2)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.4s"><g class="sway" style="animation-duration: 6.4s; animation-delay: -2.3s"><use href="#lotus" transform="translate(360 435) rotate(40) scale(2.8)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.5s"><g class="sway stem" style="animation-duration: 4.9s; animation-delay: -1.5s"><use href="#bud" transform="translate(320 395) scale(1.8)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.6s"><g class="sway" style="animation-duration: 5.3s; animation-delay: -3.8s"><use href="#lotus" transform="translate(238 415) rotate(-15) scale(2.4)" /></g></g>
-        <g class="bloom" style="animation-delay: 1.7s"><g class="sway" style="animation-duration: 5.9s; animation-delay: -0.2s"><use href="#lotus" transform="translate(405 505) rotate(15) scale(2.6)" /></g></g>
+    <!-- Lanternes, suspendues au-dessus de l'eau -->
+    <g class="appear">
+      <g class="float" style="animation-duration: 6.2s">
+        <path d="M790 -10 V72" stroke="#3d5f8a" stroke-width="1.2" />
+        <use href="#lantern" transform="translate(790 92) scale(1.45)" />
       </g>
+      <g class="float" style="animation-duration: 5.4s; animation-delay: -2s">
+        <path d="M1190 -10 V98" stroke="#3d5f8a" stroke-width="1.2" />
+        <use href="#lantern" transform="translate(1190 122) scale(1.7)" />
+      </g>
+      <g class="float" style="animation-duration: 7s; animation-delay: -3.5s">
+        <path d="M1255 -10 V214" stroke="#3d5f8a" stroke-width="1" />
+        <use href="#lantern" transform="translate(1255 228) scale(1)" />
+      </g>
+      <g class="float" style="animation-duration: 6.6s; animation-delay: -1.2s">
+        <path d="M865 -10 V222" stroke="#3d5f8a" stroke-width="1" />
+        <use href="#lantern" transform="translate(865 236) scale(0.95)" />
+      </g>
+    </g>
+
+    <!-- Texte, posé sur l'encre : brume 16:1, or 8:1, rose lotus 4,8:1 au plus sombre du reflet. -->
+    <g font-family="Archivo, 'Helvetica Neue', Arial, sans-serif">
+      <text x="64" y="76" font-size="22" font-weight="500" fill="#f1f5f9"><tspan fill="#d4a84b" font-weight="700">Xin chào</tspan>, let me introduce myself</text>
+      <text x="64" y="158" font-size="76" font-weight="800" fill="#f1f5f9">Stanley Coute</text>
+      <g fill="#d4a84b"><rect x="64" y="191" width="36" height="1.5" /><rect x="186" y="191" width="36" height="1.5" /></g>
+      <text x="112" y="197" font-size="14" font-weight="600" letter-spacing="5.6" fill="#f1f5f9">ALIAS</text>
+      <!-- Ombre portée rose profond, comme le drop-shadow du site. -->
+      <text x="64" y="273" font-size="66" font-weight="800" fill="#9e2f55">Phước Lan</text>
+      <g clip-path="url(#alias-clip)">
+        <rect class="shimmer" x="-200" y="200" width="1240" height="90" fill="url(#pink)" />
+      </g>
+      <text x="64" y="320" font-size="24" font-weight="500" fill="#f1f5f9">Full-stack web developer in training</text>
     </g>
   </g>
 </svg>

@@ -1,9 +1,9 @@
 /**
- * Génère les badges « lotus » du README de profil, aux couleurs du portfolio Rồng Mai.
+ * Génère les badges « lotus » du README de profil, aux couleurs du CV et du portfolio (thème « Sen Xanh »).
  *
  * Deux familles, que distinguent les couleurs, le fond ET le sens de l'animation :
- *  - stack    : lotus rouge et or, fond rouge ; anneau extérieur dans le sens horaire
- *  - learning : lotus rose et bleu ciel, fond graphite ; même animation, inversée
+ *  - stack    : lotus rose et or (celui du CV), fond bleu nuit ; anneau extérieur dans le sens horaire
+ *  - learning : lotus rose et bleu, fond encre, bordure rose ; même animation, inversée
  *
  * Lancer : node scripts/build-badges.mjs
  * Sortie : .github/lotus-badges/<statut>/<slug>.svg
@@ -28,31 +28,30 @@ const BADGES = {
   learning: ['NestJS', 'GitHub Actions', 'Python', 'MongoDB', 'GraphQL', 'Prisma', 'Redis'],
 };
 
-/** Palette du portfolio (tokens.css). */
+/** Palette du CV et du portfolio (src/styles/tokens.css du dépôt portfolio). */
 const C = {
-  doLiXi: '#b3261e', doTham: '#a0221b', doNep: '#8e1c16', doSau: '#5f100c',
-  vangMai: '#f2b01e', ngoc: '#ffd873', ngocReflet: '#fff3cc', vangDat: '#c08a2e', vangKim: '#e0b45a', nauDam: '#5e2a10',
-  thanChi: '#24272b', tamThep: '#2e3238', rideauBas: '#3a3e44', suong: '#eef0f2',
-  // Ajouts propres aux badges « learning » (absents de tokens.css) : rose lotus et bleu ciel.
-  rose900: '#831843', rose600: '#db2777', rose300: '#f9a8d4', rose100: '#fce7f3',
-  ciel900: '#0c4a6e', ciel600: '#0284c7', ciel300: '#7dd3fc', ciel100: '#e0f2fe',
+  muc: '#0f172a', mucDam: '#070d1a', xanhDem: '#2e4a6b', xanhHo: '#3d5f8a', xanhSau: '#2e3a55', xanhTham: '#1e2f47',
+  xanhNhat: '#9fb8d0', // bleu clair (dérivé, comme le reflet bleuté des feuilles du lotus 3D)
+  hongSen: '#d9577f', hongTham: '#c2456d', hongDam: '#9e2f55', hongNhat: '#f5c2d0', hongPhan: '#f8dde4',
+  vangSen: '#d4a84b', vangNhat: '#ecd28f', vangReflet: '#faf0d7', vangSam: '#a07a2c',
+  suong: '#f1f5f9',
 };
 
 /**
  * Thème de chaque famille. Pétales : dégradé base (ombre) → milieu → pointe (lumière).
- * Contrastes du texte : suong sur rouge ≥ 5,7:1, ciel100 sur graphite ≥ 10:1.
+ * Contrastes du texte : brume sur bleu nuit ≥ 8,3:1, rose pâle sur encre ≥ 11,5:1.
  */
 const THEMES = {
   stack: {
-    top: C.doLiXi, bottom: C.doNep, border: C.ngoc, text: C.suong, shadow: C.doSau, lift: C.doSau,
-    outer: { stops: [C.doSau, C.doNep, C.doTham], stroke: C.ngoc },
-    inner: { stops: [C.vangDat, C.vangMai, C.ngoc], stroke: C.nauDam },
+    top: C.xanhDem, bottom: C.xanhTham, border: C.vangSen, text: C.suong, shadow: C.muc, lift: C.xanhSau,
+    outer: { stops: [C.hongDam, C.hongTham, C.hongSen], stroke: C.vangNhat },
+    inner: { stops: [C.vangSam, C.vangSen, C.vangNhat], stroke: C.hongDam },
     reversed: false,
   },
   learning: {
-    top: C.rideauBas, bottom: C.thanChi, border: C.ciel300, text: C.ciel100, shadow: '#000000', lift: '#000000',
-    outer: { stops: [C.rose900, C.rose600, C.rose300], stroke: C.rose100 },
-    inner: { stops: [C.ciel900, C.ciel600, C.ciel300], stroke: C.ciel900 },
+    top: C.muc, bottom: C.mucDam, border: C.hongNhat, text: C.hongNhat, shadow: '#000000', lift: '#000000',
+    outer: { stops: [C.hongDam, C.hongSen, C.hongNhat], stroke: C.hongPhan },
+    inner: { stops: [C.xanhSau, C.xanhHo, C.xanhNhat], stroke: C.xanhSau },
     reversed: true,
   },
 };
@@ -87,8 +86,8 @@ const ring = (id, offset) =>
 
 /** Le cœur : la graine de lotus et ses cinq alvéoles. */
 const SEED = `<g filter="url(#lift)">
-      <circle r="3.4" fill="url(#seed)" stroke="${C.vangDat}" stroke-width="0.7"/>
-      <g fill="${C.vangDat}"><circle r="0.6"/><circle cx="1.7" r="0.6"/><circle cx="-1.7" r="0.6"/><circle cy="1.7" r="0.6"/><circle cy="-1.7" r="0.6"/></g>
+      <circle r="3.4" fill="url(#seed)" stroke="${C.vangSam}" stroke-width="0.7"/>
+      <g fill="${C.vangSam}"><circle r="0.6"/><circle cx="1.7" r="0.6"/><circle cx="-1.7" r="0.6"/><circle cy="1.7" r="0.6"/><circle cy="-1.7" r="0.6"/></g>
     </g>`;
 
 /**
@@ -141,12 +140,12 @@ function badge(name, status, index) {
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="shine-band" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${C.ngocReflet}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.ngocReflet}" stop-opacity="0.35"/><stop offset="1" stop-color="${C.ngocReflet}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${C.vangReflet}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.vangReflet}" stop-opacity="0.35"/><stop offset="1" stop-color="${C.vangReflet}" stop-opacity="0"/>
     </linearGradient>
     ${petalGradient('petal-outer', t.outer.stops)}
     ${petalGradient('petal-inner', t.inner.stops)}
     <radialGradient id="seed" cx="0.38" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="${C.ngocReflet}"/><stop offset="0.45" stop-color="${C.ngoc}"/><stop offset="1" stop-color="${C.vangMai}"/>
+      <stop offset="0" stop-color="${C.vangReflet}"/><stop offset="0.45" stop-color="${C.vangNhat}"/><stop offset="1" stop-color="${C.vangSen}"/>
     </radialGradient>
     <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
       <feDropShadow dx="0" dy="0.5" stdDeviation="0.6" flood-color="${t.lift}" flood-opacity="0.7"/>
