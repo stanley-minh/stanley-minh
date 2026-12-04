@@ -4,9 +4,10 @@
 </picture>
 
 <p align="center">
-  <a href="https://stanley-minh.github.io/portfolio/"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-B3261E?style=for-the-badge&logo=githubpages&logoColor=FFD873"></a>
-  <a href="https://www.linkedin.com/in/stancte"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-7DD3FC?style=for-the-badge"></a>
-  <a href="mailto:stanleybullet.pro@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-2E3238?style=for-the-badge&logo=gmail&logoColor=FFD873"></a>
+  <a href="https://stanley-minh.github.io/portfolio/"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-2E4A6B?style=for-the-badge&logo=githubpages&logoColor=F5C2D0"></a>
+  <a href="https://stanley-minh.github.io/portfolio/cv.pdf"><img alt="Résumé (PDF, in French)" src="https://img.shields.io/badge/R%C3%A9sum%C3%A9_(FR)-C2456D?style=for-the-badge&logo=adobeacrobatreader&logoColor=FFFFFF"></a>
+  <a href="https://www.linkedin.com/in/stancte"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-2E4A6B?style=for-the-badge"></a>
+  <a href="mailto:coutestanley@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-C2456D?style=for-the-badge&logo=gmail&logoColor=FFFFFF"></a>
 </p>
 
 ## About me
@@ -22,9 +23,9 @@ that are useful to the people around me.
 - **Done:** web developer internship at OPTIQUAL Lab (Sept–Oct 2026), my first team experience: pull requests
   to the staging branch, with Next.js, React, TypeScript and Symfony.
 - **Now:** CS50 (Harvard, online), algorithms and programming fundamentals in C, Python and SQL.
-- **Now:** the French professional title *Web and Mobile Web Developer* (DWWM, two years of higher education) at Studi,
-  as a work-study program. **I'm looking for a host company in Toulouse, available now:
-  4 days at work and 1 day of training per week.**
+- **Now:** *Graduate Full-Stack Web Developer* at Studi, a work-study program leading to the French professional title
+  *Web and Mobile Web Developer* (DWWM, RNCP level 5, two years of higher education).
+  **I'm looking for a host company in Toulouse, available now, with a flexible schedule.**
 - **Next:** a bachelor's degree in software design and AI, then an engineering degree specialized in AI,
   to bring AI into companies' tools and information systems.
 
@@ -33,7 +34,7 @@ that are useful to the people around me.
 | Project | About | Links |
 | --- | --- | --- |
 | **Expense Tracker** | Expense and payment tracking for CCR Toulouse, a church that used to manage everything in a spreadsheet. React 19 and TypeScript on the front-end; the back-end was rewritten from Symfony and API Platform to native PHP 8.5 MVC, with MySQL and Docker. | [Code](https://github.com/stanley-minh/Expense-Tracker) · [Case study (FR)](https://stanley-minh.github.io/portfolio/#/projets/expense-tracker) |
-| **Portfolio "Rồng Mai"** | A metal dragon covered in lotus flowers, in red and gold. React 19, TypeScript and GSAP, deployed to GitHub Pages with GitHub Actions. | [Live site](https://stanley-minh.github.io/portfolio/) · [Code](https://github.com/stanley-minh/portfolio) |
+| **Portfolio "Sen Xanh"** | A realistic 3D lotus on a night-blue pond lit by lanterns, in the colors of my résumé. React 19, TypeScript, Three.js and GSAP; the 3D textures are computed in a Web Worker so the page never freezes. Deployed to GitHub Pages with GitHub Actions. | [Live site](https://stanley-minh.github.io/portfolio/) · [Code](https://github.com/stanley-minh/portfolio) |
 
 ## Stack
 
