@@ -1,16 +1,16 @@
 /**
- * Génère les badges « lotus » du README de profil, aux couleurs du CV et du portfolio (thème « Sen Xanh »).
+ * Génère les badges « lanternes » du README de profil, aux couleurs du portfolio (thème « Grâce à… »).
  *
- * Deux familles, que distinguent les couleurs, le fond ET le sens de l'animation :
- *  - stack    : lotus rose et or (celui du CV), fond bleu nuit ; anneau extérieur dans le sens horaire
- *  - learning : lotus rose et bleu, fond encre, bordure rose ; même animation, inversée
+ * Deux familles, comme dans la scène 3D du site, où une flamme allume les lanternes une à une :
+ *  - stack    : lanterne allumée (rouge, halo qui vacille), bordure or : ce que je maîtrise
+ *  - learning : lanterne encore éteinte, bordure bleu nuit : ce que la flamme n'a pas encore atteint
  *
  * Lancer : node scripts/build-badges.mjs
- * Sortie : .github/lotus-badges/<statut>/<slug>.svg
+ * Sortie : .github/lantern-badges/<statut>/<slug>.svg
  *
  * Contraintes GitHub : un SVG de README est affiché comme une <img>, donc pas de JavaScript
- * ni de police web. Le relief vient des dégradés et des ombres ; l'animation (un reflet qui
- * glisse) est en CSS et s'arrête si le visiteur a demandé moins d'animations.
+ * ni de police web. L'animation (la bougie qui vacille, la lanterne qui se balance) est en CSS
+ * et s'arrête si le visiteur a demandé moins d'animations.
  */
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Les technos, dans l'ordre d'affichage. Ajouter une ligne ici, puis relancer le script.
- * Règle : dans « stack », seulement ce qu'un dépôt public montre ; le reste dans « learning ».
+ * Règle : dans « stack », seulement ce qui a déjà servi dans un projet ; le reste dans « learning ».
  */
 const BADGES = {
   stack: [
@@ -28,37 +28,24 @@ const BADGES = {
   learning: ['NestJS', 'GitHub Actions', 'Python', 'MongoDB', 'GraphQL', 'Prisma', 'Redis'],
 };
 
-/** Palette du CV et du portfolio (src/styles/tokens.css du dépôt portfolio). */
+/** Couleurs du portfolio (src/accueil/ du dépôt portfolio) : nuit, soie rouge, or, lotus. */
 const C = {
-  muc: '#0f172a', mucDam: '#070d1a', xanhDem: '#2e4a6b', xanhHo: '#3d5f8a', xanhSau: '#2e3a55', xanhTham: '#1e2f47',
-  xanhNhat: '#9fb8d0', // bleu clair (dérivé, comme le reflet bleuté des feuilles du lotus 3D)
-  hongSen: '#d9577f', hongTham: '#c2456d', hongDam: '#9e2f55', hongNhat: '#f5c2d0', hongPhan: '#f8dde4',
-  vangSen: '#d4a84b', vangNhat: '#ecd28f', vangReflet: '#faf0d7', vangSam: '#a07a2c',
-  suong: '#f1f5f9',
+  night: '#08122c', nightSoft: '#16295a', gold: '#ffcf73', goldDark: '#a86f1f', cream: '#fff4e0', mist: '#b9c8ea',
+  wood: '#2a0f0a', lotus: '#ff9fb8',
 };
 
 /**
- * Thème de chaque famille. Pétales : dégradé base (ombre) → milieu → pointe (lumière).
- * Contrastes du texte : brume sur bleu nuit ≥ 8,3:1, rose pâle sur encre ≥ 11,5:1.
+ * Thème de chaque famille. Soie : dégradé radial du cœur (la bougie) vers le bord.
+ * Contrastes du texte sur le fond : crème ≥ 13:1, brume ≥ 10:1.
  */
 const THEMES = {
-  stack: {
-    top: C.xanhDem, bottom: C.xanhTham, border: C.vangSen, text: C.suong, shadow: C.muc, lift: C.xanhSau,
-    outer: { stops: [C.hongDam, C.hongTham, C.hongSen], stroke: C.vangNhat },
-    inner: { stops: [C.vangSam, C.vangSen, C.vangNhat], stroke: C.hongDam },
-    reversed: false,
-  },
-  learning: {
-    top: C.muc, bottom: C.mucDam, border: C.hongNhat, text: C.hongNhat, shadow: '#000000', lift: '#000000',
-    outer: { stops: [C.hongDam, C.hongSen, C.hongNhat], stroke: C.hongPhan },
-    inner: { stops: [C.xanhSau, C.xanhHo, C.xanhNhat], stroke: C.xanhSau },
-    reversed: true,
-  },
+  stack: { top: C.nightSoft, bottom: C.night, border: C.gold, text: C.cream, silk: ['#ffe9a8', '#ff7a2c', '#cf1b18', '#7d0c10'], paint: C.lotus, tassel: '#e8352c', lit: true },
+  learning: { top: '#101c40', bottom: C.night, border: '#6f87c4', text: C.mist, silk: ['#5a2630', '#4d1f2a', '#3a1622', '#260d16'], paint: '#8a5563', tassel: '#5a2630', lit: false },
 };
 
 const HEIGHT = 34;
 const FONT_SIZE = 13;
-const TEXT_X = 37; // après le lotus
+const TEXT_X = 36; // après la lanterne
 const PADDING_RIGHT = 14;
 
 /**
@@ -78,100 +65,63 @@ const textWidth = (text) => Math.round([...text].reduce((sum, ch) => sum + (WIDT
 /** « Node.js » → « node-js », « GitHub Actions » → « github-actions ». */
 const slug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Les pétales du portfolio (LotusSymbols.tsx). */
-const OUTER = 'M0,-2 C-3.3,-5 -3.5,-10 0,-13.5 C3.5,-10 3.3,-5 0,-2 Z';
-const INNER = 'M0,-1 C-2.4,-3.5 -2.6,-7.5 0,-10 C2.6,-7.5 2.4,-3.5 0,-1 Z';
-const ring = (id, offset) =>
-  Array.from({ length: 8 }, (_, i) => `<use href="#${id}" transform="rotate(${i * 45 + offset})"/>`).join('');
+/** Le lotus peint sur la soie : cinq pétales qui partent du même pied. */
+const PETAL = 'M0,0 C2,-1.6 1.7,-4.2 0,-5.6 C-1.7,-4.2 -2,-1.6 0,0 Z';
+const painted = [[-68, 0.7], [68, 0.7], [-36, 0.88], [36, 0.88], [0, 1]]
+  .map(([angle, scale]) => `<path d="${PETAL}" transform="rotate(${angle}) scale(${scale})"/>`)
+  .join('');
 
-/** Le cœur : la graine de lotus et ses cinq alvéoles. */
-const SEED = `<g filter="url(#lift)">
-      <circle r="3.4" fill="url(#seed)" stroke="${C.vangSam}" stroke-width="0.7"/>
-      <g fill="${C.vangSam}"><circle r="0.6"/><circle cx="1.7" r="0.6"/><circle cx="-1.7" r="0.6"/><circle cy="1.7" r="0.6"/><circle cy="-1.7" r="0.6"/></g>
-    </g>`;
-
-/**
- * Le lotus épanoui : anneau extérieur, puis anneau intérieur qui « flotte » au-dessus, puis la graine.
- * Les deux anneaux tournent en sens inverse l'un de l'autre : l'effet de profondeur vient de ce décalage.
- * Le filtre d'ombre est sur un groupe PARENT : l'ombre reste en bas pendant que les pétales tournent.
- */
-const lotus = (t) => `<g transform="translate(19 17) scale(0.95)" filter="url(#drop)">
-    <g class="ring-out" fill="url(#petal-outer)" stroke="${t.outer.stroke}" stroke-width="0.7">${ring('outer', 0)}</g>
-    <g filter="url(#lift)"><g class="ring-in" fill="url(#petal-inner)" stroke="${t.inner.stroke}" stroke-width="0.7">${ring('inner', 22.5)}</g></g>
-    ${SEED}
+/** Une lanterne de soie : anse, couvercles laqués, soie, armature de bambou, lotus peint, pompon. */
+const lantern = (t) => `<g transform="translate(19 15.6)">
+    ${t.lit ? '<circle class="glow" r="15" fill="url(#halo)"/>' : ''}
+    <g class="swing">
+      <path d="M0,-13.5 V-9.6" stroke="${t.border}" stroke-width="0.8"/>
+      <ellipse rx="9.6" ry="8.2" fill="url(#silk)"/>
+      <g fill="none" stroke="${C.wood}" stroke-opacity="${t.lit ? 0.35 : 0.6}" stroke-width="0.5"><ellipse rx="3.4" ry="8.2"/><ellipse rx="7" ry="8.2"/></g>
+      <g transform="translate(0 3.4)" fill="${t.paint}" fill-opacity="${t.lit ? 0.92 : 0.7}">${painted}</g>
+      <rect x="-4.6" y="-9.7" width="9.2" height="2.2" rx="0.9" fill="${C.wood}" stroke="${t.lit ? C.gold : t.border}" stroke-width="0.5"/>
+      <rect x="-4.6" y="7.5" width="9.2" height="2.2" rx="0.9" fill="${C.wood}" stroke="${t.lit ? C.gold : t.border}" stroke-width="0.5"/>
+      <path d="M0,9.7 V11.4 M-1.3,11.4 V15.4 M0,11.4 V16 M1.3,11.4 V15.4" stroke="${t.tassel}" stroke-width="0.9" stroke-linecap="round"/>
+    </g>
   </g>`;
-
-/** Trois arrêts de dégradé, de la base du pétale (y=1) à sa pointe (y=0). */
-const petalGradient = (id, [base, middle, tip]) => `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0" stop-color="${base}"/><stop offset="0.55" stop-color="${middle}"/><stop offset="1" stop-color="${tip}"/>
-    </linearGradient>`;
 
 function badge(name, status, index) {
   const t = THEMES[status];
   const tw = textWidth(name);
   const width = TEXT_X + tw + PADDING_RIGHT;
   const r = HEIGHT / 2;
-  // « learning » = la même animation que « stack », jouée à l'envers : rotations et reflet inversés.
-  const [outDir, inDir] = t.reversed ? ['reverse', 'normal'] : ['normal', 'reverse'];
-  const [shineFrom, shineTo] = t.reversed ? [width + 10, -40] : [-40, width + 10];
+  const [core, warm, silk, edge] = t.silk;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${HEIGHT}" viewBox="0 0 ${width} ${HEIGHT}" role="img" aria-label="${name}">
   <title>${name}</title>
   <!-- Généré par scripts/build-badges.mjs : modifier le script, pas ce fichier. -->
   <style>
-    .shine { animation: shine 7s ease-in-out ${(index * 0.5).toFixed(1)}s infinite; }
-    @keyframes shine { 0% { transform: translateX(${shineFrom}px); } 35%, 100% { transform: translateX(${shineTo}px); } }
-    /* Rotation autour du centre du lotus. Décalage négatif propre à chaque badge : ils ne tournent pas en chœur. */
-    .ring-out, .ring-in { transform-box: fill-box; transform-origin: center; }
-    .ring-out { animation: spin 14s linear -${(index * 1.7).toFixed(1)}s infinite ${outDir}; }
-    .ring-in { animation: spin 9s linear -${(index * 1.1).toFixed(1)}s infinite ${inDir}; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) {
-      .shine { animation: none; opacity: 0; }
-      .ring-out, .ring-in { animation: none; }
-    }
+    /* Décalage négatif propre à chaque badge : les lanternes ne bougent pas en chœur. */
+    .swing { transform-origin: 0 -13.5px; animation: swing 5s ease-in-out -${(index * 1.3).toFixed(1)}s infinite alternate; }
+    @keyframes swing { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+    .glow { animation: glow 2.6s ease-in-out -${(index * 0.7).toFixed(1)}s infinite; }
+    @keyframes glow { 0%, 100% { opacity: 0.75; } 30% { opacity: 1; } 55% { opacity: 0.82; } 70% { opacity: 0.96; } }
+    @media (prefers-reduced-motion: reduce) { .swing, .glow { animation: none; } }
   </style>
   <defs>
     <clipPath id="pill"><rect width="${width}" height="${HEIGHT}" rx="${r}"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="${t.top}"/><stop offset="1" stop-color="${t.bottom}"/>
-    </linearGradient>
-    <!-- Biseau : un reflet clair sur la moitié haute donne le volume « bombé » de la pilule. -->
-    <linearGradient id="bevel" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="shine-band" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${C.vangReflet}" stop-opacity="0"/><stop offset="0.5" stop-color="${C.vangReflet}" stop-opacity="0.35"/><stop offset="1" stop-color="${C.vangReflet}" stop-opacity="0"/>
-    </linearGradient>
-    ${petalGradient('petal-outer', t.outer.stops)}
-    ${petalGradient('petal-inner', t.inner.stops)}
-    <radialGradient id="seed" cx="0.38" cy="0.35" r="0.7">
-      <stop offset="0" stop-color="${C.vangReflet}"/><stop offset="0.45" stop-color="${C.vangNhat}"/><stop offset="1" stop-color="${C.vangSen}"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.top}"/><stop offset="1" stop-color="${t.bottom}"/></linearGradient>
+    <!-- La bougie est dans le bas de la lanterne : le cœur du dégradé aussi. -->
+    <radialGradient id="silk" cx="0.5" cy="0.62" r="0.62">
+      <stop offset="0" stop-color="${core}"/><stop offset="0.26" stop-color="${warm}"/><stop offset="0.72" stop-color="${silk}"/><stop offset="1" stop-color="${edge}"/>
     </radialGradient>
-    <filter id="lift" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="0.5" stdDeviation="0.6" flood-color="${t.lift}" flood-opacity="0.7"/>
-    </filter>
-    <filter id="drop" x="-40%" y="-40%" width="180%" height="180%">
-      <feDropShadow dx="0.6" dy="1.2" stdDeviation="0.9" flood-color="${t.shadow}" flood-opacity="0.7"/>
-    </filter>
-    <path id="outer" d="${OUTER}"/>
-    <path id="inner" d="${INNER}"/>
+    <radialGradient id="halo"><stop offset="0" stop-color="#ff9a3c" stop-opacity="0.75"/><stop offset="1" stop-color="#ff6a2c" stop-opacity="0"/></radialGradient>
   </defs>
-
   <g clip-path="url(#pill)">
     <rect width="${width}" height="${HEIGHT}" fill="url(#bg)"/>
-    <rect width="${width}" height="${HEIGHT / 2}" fill="url(#bevel)"/>
-    <rect class="shine" x="0" y="0" width="34" height="${HEIGHT}" fill="url(#shine-band)" transform="skewX(-20)"/>
+    ${lantern(t)}
   </g>
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${HEIGHT - 1}" rx="${r - 0.5}" fill="none" stroke="${t.border}" stroke-opacity="0.55"/>
-
-  ${lotus(t)}
-
-  <text x="${TEXT_X}" y="21.5" textLength="${tw}" lengthAdjust="spacing" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-size="${FONT_SIZE}" font-weight="700" fill="${t.text}">${name}</text>
+  <rect x="0.5" y="0.5" width="${width - 1}" height="${HEIGHT - 1}" rx="${r - 0.5}" fill="none" stroke="${t.border}" stroke-opacity="${t.lit ? 0.75 : 0.55}"/>
+  <text x="${TEXT_X}" y="21.5" textLength="${tw}" lengthAdjust="spacing" font-family="'Be Vietnam Pro', 'Helvetica Neue', Arial, sans-serif" font-size="${FONT_SIZE}" font-weight="700" fill="${t.text}">${name}</text>
 </svg>
 `;
 }
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', '.github', 'lotus-badges');
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '.github', 'lantern-badges');
 rmSync(root, { recursive: true, force: true }); // repart de zéro : une techno retirée de la liste disparaît aussi
 for (const [status, names] of Object.entries(BADGES)) {
   mkdirSync(join(root, status), { recursive: true });
